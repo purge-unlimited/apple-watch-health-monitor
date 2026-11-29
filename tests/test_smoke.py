@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,21 @@ class SmokeTests(unittest.TestCase):
         series = self.core.series_for(7)
         self.assertEqual(series["steps"][-1], (today, 3500.0))
         self.assertEqual(series["hrv"][-1], (today, 47.0))
+
+    def test_context_report_falls_back_without_sending_notes_remotely(self):
+        today = date.today().isoformat()
+        self.core.ingest({"date": today, "metrics": {"sleep_hours": 6}})
+        notes = [(1, today, "Synthetic travel note")]
+        with patch.object(self.core, "LLM_API", "https://example.invalid/v1"), patch(
+            "urllib.request.urlopen"
+        ) as open_request:
+            report = self.core.build_report(context_notes=notes)
+            open_request.assert_not_called()
+        self.assertFalse(report["llm"])
+        self.assertIn(f"{today} [note #1]: Synthetic travel note", report["report"])
+        with self.assertRaises(ValueError):
+            self.core.build_report(save=True, context_notes=notes)
+        self.assertNotIn("Synthetic travel note", self.core.build_report()["report"])
 
     def test_sample_payload_is_valid_json(self):
         with (ROOT / "sample_payload.json").open(encoding="utf-8") as handle:
