@@ -2,9 +2,13 @@
 
 Created by **unlimited**
 
+**Your watch knows how you slept. Your AI can also know you were traveling.**
+
+![30-second illustrated demo using synthetic sleep and resting heart rate measurements and a dated travel note](docs/media/demo.gif)
+
 Connect the watch or fitness band you already use to a local AI agent for long-term health monitoring. Give the agent two kinds of evidence: measurements from your wearable and dated notes you choose to share. It can put changes in sleep or resting heart rate alongside events such as a trip, a late work week, or a change in training.
 
-**Try the first working implementation:** [Apple Watch setup and demo](docs/apple-watch.md).
+[Try it with Apple Watch](docs/apple-watch.md) · [Propose another wearable](https://github.com/purge-unlimited/apple-watch-health-monitor/issues/new?template=wearable-integration.md)
 
 ## How it works
 
@@ -25,3 +29,7 @@ The dashboard compares observations with your recent baseline. A scheduled job c
 ## Help connect another wearable
 
 Apple Watch is the first working integration. If you use another watch or band, open an issue with the export format you can obtain, a synthetic example, and a field-and-unit mapping. A small parser and a test for duplicate imports are enough to start. The existing storage, trend analysis, and reporting pipeline can then be reused.
+
+## License
+
+[MIT](LICENSE)
