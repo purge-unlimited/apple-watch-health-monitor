@@ -1,0 +1,10 @@
+{
+  "broker": "broker.example.com",
+  "port": 8883,
+  "tls": true,
+  "topic": "health/watch",
+  "username": "YOUR_USERNAME",
+  "password": "YOUR_PASSWORD",
+  "client_id": "health-monitor-pc"
+}
+

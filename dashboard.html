@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>健康监测 · Qwen 本地助手</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; background: #f5f6f8; color: #1a1d21; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #777; font-size: 13px; margin-bottom: 18px; }
+  .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  button { background: #2f6fed; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .cell { background: #fafbfc; border: 1px solid #eee; border-radius: 10px; padding: 12px; }
+  .cell .k { color: #777; font-size: 12px; }
+  .cell .v { font-size: 22px; font-weight: 600; margin: 2px 0; }
+  .cell .u { color: #999; font-size: 12px; }
+  .alert { border-left: 3px solid #e67e22; background: #fff8f0; padding: 10px 12px; border-radius: 6px; margin: 8px 0; font-size: 14px; }
+  #report { white-space: pre-wrap; line-height: 1.7; font-size: 15px; }
+  .muted { color: #999; font-size: 13px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #15171a; color: #e8eaed; }
+    .card, .cell { background: #1f2226; border-color: #2c3037; }
+    .cell { background: #1a1d21; }
+    .alert { background: #2a2118; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>健康监测</h1>
+  <div class="sub">数据留在你电脑本地 · Qwen3 本地解读，不上云</div>
+
+  <div class="card">
+    <div class="row">
+      <strong>今日/最新指标</strong>
+      <div class="row">
+        <label class="muted">天数</label>
+        <select id="days" style="padding:6px 8px;border-radius:8px;border:1px solid #ddd;">
+          <option value="7" selected>7</option>
+          <option value="14">14</option>
+          <option value="30">30</option>
+        </select>
+        <button id="go">生成日报</button>
+      </div>
+    </div>
+    <div id="metrics" class="grid" style="margin-top:14px;"><span class="muted">加载中…</span></div>
+  </div>
+
+  <div class="card">
+    <strong>长期趋势与相关性</strong>
+    <div id="trend" style="margin-top:8px;font-size:14px;line-height:1.8;"><span class="muted">加载中…</span></div>
+  </div>
+
+  <div class="card">
+    <strong>异常提示</strong>
+    <div id="alerts" style="margin-top:8px;"><span class="muted">暂无</span></div>
+  </div>
+
+  <div class="card">
+    <strong>AI 日报</strong>
+    <div id="report" style="margin-top:8px;"><span class="muted">点“生成日报”或等待数据积累。</span></div>
+  </div>
+</div>
+
+<script>
+async function j(url) { const r = await fetch(url); return r.json(); }
+function fmt(k, v) {
+  const units = { steps:"步", resting_hr:"次/分", avg_hr:"次/分", hrv:"ms", sleep_hours:"小时", weight:"kg", body_fat:"%", active_energy:"kcal", workout_minutes:"分钟", spo2:"%", deep_sleep_minutes:"分钟", rem_sleep_minutes:"分钟", core_sleep_minutes:"分钟", awake_minutes:"分钟" };
+  const labels = { steps:"步数", resting_hr:"静息心率", avg_hr:"平均心率", hrv:"HRV", sleep_hours:"睡眠时长", weight:"体重", body_fat:"体脂率", active_energy:"活动消耗", workout_minutes:"锻炼时长", spo2:"血氧", deep_sleep_minutes:"深睡时长", rem_sleep_minutes:"REM时长", core_sleep_minutes:"核心睡眠", awake_minutes:"睡眠中清醒" };
+  return `<div class="cell"><div class="k">${labels[k]||k}</div><div class="v">${v}</div><div class="u">${units[k]||""}</div></div>`;
+}
+async function load() {
+  const d = document.getElementById('days').value;
+  const s = await j('/api/summary?days=' + d);
+  const el = document.getElementById('metrics');
+  const keys = Object.keys(s.latest || {});
+  el.innerHTML = keys.length ? keys.map(k => fmt(k, Math.round((s.latest[k].value)*10)/10)).join('') : '<span class="muted">还没有数据，等手机端推送第一次。</span>';
+  const t = await j('/api/trend');
+  const te = document.getElementById('trend');
+  let th = '';
+  const sums = t.summaries || {};
+  for (const k of Object.keys(sums)) {
+    const m = sums[k];
+    th += `<div>${m.label}：最新 ${m.latest}${m.unit}，近7日均 ${m.avg7 ?? '—'}，近30日均 ${m.avg30 ?? '—'}，周同比 ${m.wow_pct != null ? (m.wow_pct>0?'+':'')+m.wow_pct+'%' : '数据不足'}，趋势 ${m.trend}</div>`;
+  }
+  const corrs = t.correlations || [];
+  if (corrs.length) {
+    th += '<div style="margin-top:6px;color:#777;">相关性：' + corrs.map(c => `${c.label_a}×${c.label_b} r=${c.r}`).join('　') + '</div>';
+  }
+  te.innerHTML = th || '<span class="muted">暂无趋势数据</span>';
+  const a = await j('/api/alerts');
+  const ae = document.getElementById('alerts');
+  ae.innerHTML = (a.alerts && a.alerts.length) ? a.alerts.map(x => `<div class="alert">${x.label} ${x.direction}：最新 ${x.value}${x.unit}，基线均值 ${x.baseline_mean}${x.unit}（z=${x.z}）</div>`).join('') : '<span class="muted">暂无异常</span>';
+}
+document.getElementById('go').onclick = async () => {
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.textContent = '生成中…';
+  const d = document.getElementById('days').value;
+  try {
+    const r = await j('/api/report?days=' + d);
+    document.getElementById('report').textContent = r.report + (r.llm ? '' : '\n\n（提示：本地模型未在线，以上为规则生成摘要）');
+  } catch (e) { document.getElementById('report').textContent = '生成失败：' + e; }
+  btn.disabled = false; btn.textContent = '生成日报';
+};
+load();
+</script>
+</body>
+</html>

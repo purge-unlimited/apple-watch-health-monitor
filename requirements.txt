@@ -1,0 +1,4 @@
+# Core application: no third-party dependencies.
+# Optional MQTT ingestion:
+paho-mqtt>=2.1,<3
+

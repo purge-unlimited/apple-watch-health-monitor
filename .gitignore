@@ -1,0 +1,41 @@
+# Personal health data and generated reports
+health.db
+health.db-*
+*.sqlite
+*.sqlite3
+report_latest.md
+report_history.md
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+mqtt_config.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Export folders imported by the app
+HealthExport/
+processed/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+venv/
+
+# Windows installers and runtime artifacts
+*.exe
+*.msi
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+

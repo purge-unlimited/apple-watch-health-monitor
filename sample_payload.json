@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-20",
+  "source": "iphone",
+  "metrics": {
+    "steps": 11820,
+    "resting_hr": 58,
+    "avg_hr": 76,
+    "hrv": 52,
+    "sleep_hours": 7.4,
+    "weight": 61.2,
+    "active_energy": 540,
+    "workout_minutes": 42,
+    "spo2": 98
+  }
+}
