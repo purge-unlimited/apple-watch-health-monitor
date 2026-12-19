@@ -2,6 +2,8 @@
 
 Created by **unlimited**
 
+Project and collaboration inquiries: [sz4275138@gmail.com](mailto:sz4275138@gmail.com).
+
 **Your watch knows how you slept. Your AI can also know you were traveling.**
 
 ![30-second illustrated demo using synthetic sleep and resting heart rate measurements and a dated travel note](docs/media/demo.gif)
