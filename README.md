@@ -28,6 +28,10 @@ The dashboard compares observations with your recent baseline. A scheduled job c
 - **Keep the evidence traceable.** Cite the measurement dates and note IDs. A note about travel can supply context for shorter sleep. The overlap alone cannot establish why sleep changed. Forecasts would need to be recorded and evaluated against later observations.
 - **Share context deliberately.** Start with a short note the user selects. Keep it out of the ordinary dashboard, API, scheduled report, and notifications. If you extend the project to retrieve conversation memory, make the selected items visible and removable.
 
+## Manual Apple Health Bridge import
+
+The optional [Bridge integration guide](docs/apple-health-bridge.md) shows how to import daily sleep duration and resting heart rate from [Apple Health AI Bridge](https://github.com/roian6/apple-health-ai-bridge) locally, preserving existing readings. Try the synthetic-data example first.
+
 ## Help connect another wearable
 
 Apple Watch is the first working integration. If you use another watch or band, open an issue with the export format you can obtain, a synthetic example, and a field-and-unit mapping. A small parser and a test for duplicate imports are enough to start. The existing storage, trend analysis, and reporting pipeline can then be reused.
