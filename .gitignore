@@ -39,3 +39,8 @@ venv/
 .DS_Store
 Thumbs.db
 
+
+# Local Bridge demo and custom SQLite database files
+/bridge-demo/
+*.db
+*.db-*
